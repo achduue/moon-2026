@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一万明月 · 2026</title>
+<style>
+body{margin:0;background:#223764 url(sky.png) center/cover;min-height:100dvh;display:grid;place-items:center;color:#fff}
+form{margin-top:25vh;text-align:center;background:#15285399;backdrop-filter:blur(22px);border:1px solid #ffffff80;border-radius:32px;padding:24px;width:min(72vw,320px);box-shadow:0 10px 60px #1a245440}
+h1{font:24px serif;letter-spacing:.24em}small{font:14px Georgia;letter-spacing:.12em}
+input,button{box-sizing:border-box;width:100%;background:#ffffff21;border:1px solid #ffffff82;padding:13px;border-radius:30px;color:white;font-size:16px;margin-top:12px;text-align:center}
+input::placeholder{color:#eff4ff}button{background:#f5f0d8;color:#2c3963;cursor:pointer}output{display:block;margin-top:10px;font-size:13px}
+</style>
+<form><h1>一万明月 <small>2026</small></h1>
+<input required type="password" autocomplete="current-password" placeholder="相册密码" aria-label="相册密码">
+<button>进入梦境</button><output></output></form>
+<script>
+const form=document.querySelector('form');
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const status=form.querySelector('output');
+  const button=form.querySelector('button');
+  if(button.disabled)return;
+  button.disabled=true;
+  status.textContent='正在解锁…';
+  try {
+    const password=new TextEncoder().encode(form.querySelector('input').value);
+    const material=await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new Uint8Array([202,159,87,29,122,71,222,66,160,75,13,146,6,192,205,176])},material,{name:'AES-GCM',length:256},false,['decrypt']);
+    async function openFile(path){
+      const response=await fetch(path);
+      if(!response.ok)throw Error('network');
+      const bytes=new Uint8Array(await response.arrayBuffer());
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+    }
+    const content=await openFile('17790c09-144b-4fcf-ac97-53bd1ab5adf2.bin');
+    const photos=new Map();
+    window.loadPhoto=async path=>{
+      if(!path)return null;
+      if(!photos.has(path)){
+        photos.set(path,openFile(path).then(data=>URL.createObjectURL(new Blob([data],{type:'image/jpeg'}))).catch(()=>{
+          photos.delete(path);
+          return null;
+        }));
+      }
+      return photos.get(path);
+    };
+    form.reset();
+    document.open();
+    document.write(new TextDecoder().decode(content));
+    document.close();
+  }catch(error){
+    status.textContent=error.name==='OperationError'?'密码不正确，请重试':'加载失败，请检查网络后重试';
+    button.disabled=false;
+  }
+};
+</script></html>
