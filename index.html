@@ -23,14 +23,14 @@ form.onsubmit=async event=>{
   try {
     const password=new TextEncoder().encode(form.querySelector('input').value);
     const material=await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new Uint8Array([28,141,232,76,2,170,57,181,155,10,19,243,239,145,117,215])},material,{name:'AES-GCM',length:256},false,['decrypt']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new Uint8Array([15,57,226,31,0,193,223,13,174,170,115,155,97,158,85,26])},material,{name:'AES-GCM',length:256},false,['decrypt']);
     async function openFile(path){
       const response=await fetch(path);
       if(!response.ok)throw Error('network');
       const bytes=new Uint8Array(await response.arrayBuffer());
       return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
     }
-    const content=await openFile('23991e35-dcf6-4e1a-a5b7-0ef2bfbad377.bin');
+    const content=await openFile('c89efd0f-16e4-426c-bc0e-935d25edfb61.bin');
     const photos=new Map();
     window.loadPhoto=async path=>{
       if(!path)return null;
